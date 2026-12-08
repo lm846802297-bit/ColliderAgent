@@ -20,7 +20,7 @@
     },
     {
       "name": "Validate RCRPS schemas and run source-control compatibility tests",
-      "run": "set -euo pipefail\npython3.12 -m compileall -q docs/schemas\npython3.12 - <<'PY'\nimport json\nfrom pathlib import Path\nfrom jsonschema import Draft202012Validator\nfor path in (\n    Path(\"docs/schemas/research-result-record-v1.0.0.schema.json\"),\n    Path(\"docs/schemas/research-result-record-v1.0.1.schema.json\"),\n):\n    schema = json.loads(path.read_text(encoding=\"utf-8\"))\n    Draft202012Validator.check_schema(schema)\n    print(f\"PASS schema: {path}\")\nPY\npython3.12 -m unittest discover -s docs/schemas/tests -v",
+      "run": "set -euo pipefail\npython3.12 -m compileall -q docs/schemas\npython3.12 - <<'PY'\nimport json\nfrom pathlib import Path\nfrom jsonschema import Draft202012Validator\nfor path in (\n    Path(\"docs/schemas/research-result-record-v1.0.0.schema.json\"),\n    Path(\"docs/schemas/research-result-record-v1.0.1.schema.json\"),\n):\n    schema = json.loads(path.read_text(encoding=\"utf-8\"))\n    Draft202012Validator.check_schema(schema)\n    print(f\"PASS schema: {path}\")\nPY\npython3.12 -m unittest discover -s docs/schemas/tests -v\npython3.12 -m unittest discover -s .github/tests -v\npython3.12 .github/scripts/validate_tracked_rcrps.py",
       "timeout_minutes": 8
     }
   ],
