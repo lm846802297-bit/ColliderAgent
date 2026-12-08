@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "profile": "python",
+  "timeout_minutes": 30,
+  "steps": [
+    {
+      "name": "Install pinned Python 3.12 validation dependencies",
+      "run": "set -euo pipefail\npython3.12 --version\npython3.12 -m pip install --user --disable-pip-version-check -r docs/schemas/requirements-result-validation.txt \"PyYAML==6.0.2\"\nmkdir -p ci-output\npython3.12 -m pip freeze > ci-output/central-python-environment.txt",
+      "timeout_minutes": 4
+    },
+    {
+      "name": "Fetch and verify exact central validator and standards revisions",
+      "run": "set -euo pipefail\nvalidator_sha=\"db503f0eb579bdbcac702e44237a6610c34690e7\"\nstandards_sha=\"$(python3.12 -c 'import yaml; print(yaml.safe_load(open(\"research/standards-lock.yaml\", encoding=\"utf-8\"))[\"source_commit\"])')\"\nvalidator_dir=\"$TMPDIR/central-validator\"\nstandards_dir=\"$TMPDIR/central-standards\"\nmkdir -p \"$validator_dir\" \"$standards_dir\"\ngit -C \"$validator_dir\" init -q\ngit -C \"$validator_dir\" remote add origin https://github.com/lm846802297-bit/high-energy-theory-research.git\ngit -C \"$validator_dir\" fetch --no-tags --depth=1 origin \"$validator_sha\"\ngit -C \"$validator_dir\" checkout --detach -q FETCH_HEAD\ntest \"$(git -C \"$validator_dir\" rev-parse HEAD)\" = \"$validator_sha\"\ngit -C \"$standards_dir\" init -q\ngit -C \"$standards_dir\" remote add origin https://github.com/lm846802297-bit/high-energy-theory-research.git\ngit -C \"$standards_dir\" fetch --no-tags --depth=1 origin \"$standards_sha\"\ngit -C \"$standards_dir\" checkout --detach -q FETCH_HEAD\ntest \"$(git -C \"$standards_dir\" rev-parse HEAD)\" = \"$standards_sha\"\nprintf 'validator_sha=%s\\nstandards_sha=%s\\n' \"$validator_sha\" \"$standards_sha\" > ci-output/central-standards-pins.txt",
+      "timeout_minutes": 5
+    },
+    {
+      "name": "Validate standards lock, task provenance, reports, and run manifests",
+      "run": "set -euo pipefail\nvalidator=\"$TMPDIR/central-validator/docs/schemas/validate_standards_adoption.py\"\ncentral=\"$TMPDIR/central-standards\"\npython3.12 \"$validator\" --repo-root . --central-root \"$central\" --require-central-commit --lock research/standards-lock.yaml\npython3.12 - <<'PY'\nimport json\nimport subprocess\nfrom pathlib import Path\nimport sys\n\nroot = Path.cwd().resolve()\ncentral = Path(__import__(\"os\").environ[\"TMPDIR\"]) / \"central-standards\"\nvalidator = Path(__import__(\"os\").environ[\"TMPDIR\"]) / \"central-validator/docs/schemas/validate_standards_adoption.py\"\nlock = root / \"research/standards-lock.yaml\"\n\ndef validate(extra):\n    subprocess.run([\n        sys.executable, str(validator),\n        \"--repo-root\", str(root),\n        \"--central-root\", str(central),\n        \"--require-central-commit\",\n        \"--lock\", str(lock),\n        *extra,\n    ], cwd=root, check=True)\n\ntask_dir = root / \"research/standards-provenance/tasks\"\nif task_dir.is_dir():\n    for task in sorted(task_dir.glob(\"*.json\")):\n        extra = [\"--task-provenance\", str(task)]\n        report = root / \"research/standards-provenance/reports\" / task.name\n        if report.is_file():\n            extra.extend([\"--report\", str(report)])\n        validate(extra)\n\nignored = {\".git\", \".venv\", \"node_modules\", \"__pycache__\"}\nfor manifest_path in root.rglob(\"run_manifest.json\"):\n    if ignored.intersection(manifest_path.parts):\n        continue\n    try:\n        record = json.loads(manifest_path.read_text(encoding=\"utf-8\"))\n    except (OSError, json.JSONDecodeError):\n        continue\n    if record.get(\"extensions\", {}).get(\"standards_provenance\") is not None:\n        validate([\"--run-manifest\", str(manifest_path)])\n\nprint(\"Standards task/run provenance validation: PASS\")\nPY",
+      "timeout_minutes": 10
+    },
+    {
+      "name": "Validate RCRPS schemas and run source-control compatibility tests",
+      "run": "set -euo pipefail\npython3.12 -m compileall -q docs/schemas\npython3.12 - <<'PY'\nimport json\nfrom pathlib import Path\nfrom jsonschema import Draft202012Validator\nfor path in (\n    Path(\"docs/schemas/research-result-record-v1.0.0.schema.json\"),\n    Path(\"docs/schemas/research-result-record-v1.0.1.schema.json\"),\n):\n    schema = json.loads(path.read_text(encoding=\"utf-8\"))\n    Draft202012Validator.check_schema(schema)\n    print(f\"PASS schema: {path}\")\nPY\npython3.12 -m unittest discover -s docs/schemas/tests -v\npython3.12 -m unittest discover -s .github/tests -v\npython3.12 .github/scripts/validate_tracked_rcrps.py",
+      "timeout_minutes": 8
+    }
+  ],
+  "artifacts": [
+    "ci-output/**"
+  ]
+}
