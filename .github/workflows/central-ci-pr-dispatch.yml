@@ -16,7 +16,7 @@ jobs:
           REPOSITORY: ${{ github.repository }}
         run: |
           python - <<'PY'
-          import json, os, re, urllib.request
+          import json, os, re, urllib.error, urllib.request
           with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as handle:
               event = json.load(handle)
           run = event["workflow_run"]
@@ -30,6 +30,18 @@ jobs:
           sha = run.get("head_sha", "")
           if not re.fullmatch(r"[0-9a-fA-F]{40}", sha):
               raise SystemExit("A full 40-character PR head SHA is required")
+          manifest_url = (
+              "https://raw.githubusercontent.com/"
+              + os.environ["REPOSITORY"] + "/" + sha.lower() + "/.central-ci.json"
+          )
+          try:
+              with urllib.request.urlopen(manifest_url, timeout=20):
+                  pass
+          except urllib.error.HTTPError as exc:
+              if exc.code == 404:
+                  print("No central manifest at PR head; retain existing local validation")
+                  raise SystemExit(0)
+              raise
           token = os.environ.get("TOKEN", "")
           if not token:
               raise SystemExit("CENTRAL_CI_DISPATCH_TOKEN is missing")
