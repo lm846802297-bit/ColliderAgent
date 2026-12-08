@@ -1,0 +1,35 @@
+{
+  "record_type": "task_provenance",
+  "provenance_version": "1.0.0",
+  "task_id": "20261209-collider-central-ci",
+  "repository": "lm846802297-bit/ColliderAgent",
+  "task_brief_path": "research/task_briefs/20261209-collider-central-ci.md",
+  "task_brief_sha256": "e5f9777930b86d1e457e761b3ad1b6fa72a50c05bc1e78e1f3c683f90fe69eef",
+  "central_repository": "lm846802297-bit/high-energy-theory-research",
+  "central_commit_sha": "14155487afc075d301fa7f6cf452c7bff137e869",
+  "lock_file_path": "research/standards-lock.yaml",
+  "lock_file_sha256": "b735a7cab9c434064e8221f5ecad0c16697b6f62cdb5327c217b8ee210e0113a",
+  "applied_profiles": [
+    "task-handoff",
+    "research-quality-gate",
+    "git-review-and-merge",
+    "rcrps-v1.0.1"
+  ],
+  "project_extensions": [
+    {
+      "path": "RESEARCH_COMPUTE_POLICY.md",
+      "scope": "Collider execution remains outside CI"
+    },
+    {
+      "path": "docs/STRUCTURED_RESULT_DATA_STANDARD_v1.0.1.md",
+      "scope": "Collider-specific RCRPS result records"
+    }
+  ],
+  "acceptance_criteria": [
+    "Keep existing local validation active through bridge and manifest onboarding.",
+    "Preserve RCRPS, standards, provenance, and applicable result-record validation.",
+    "Verify exact PR-head and main central results and status callbacks before retiring duplicate local runs.",
+    "Keep applicable fork, legacy, merge-result, and manual fallback coverage.",
+    "Do not migrate or execute collider simulations."
+  ]
+}

@@ -1,0 +1,28 @@
+name: Central CI PR Signal
+on:
+  pull_request:
+    paths:
+      - ".central-ci.json"
+      - "docs/schemas/**"
+      - "docs/STRUCTURED_RESULT_DATA_STANDARD*.md"
+      - "research/standards-lock.yaml"
+      - "research/standards-provenance/**"
+      - "research/**/task_briefs/**"
+      - "**/run_manifest.json"
+      - "**/result_summary.json"
+      - "**/validation_report.json"
+      - "AGENTS.md"
+      - ".github/workflows/collider-structured-result-validation.yml"
+      - ".github/workflows/standards-adoption-validation.yml"
+      - ".github/workflows/central-ci-*.yml"
+      - ".github/tests/**"
+      - ".github/scripts/**"
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions: {}
+jobs:
+  signal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - name: Emit metadata-only PR signal
+        run: echo "Central CI trusted dispatcher will process this PR metadata."
