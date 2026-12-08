@@ -1,16 +1,7 @@
-name: Collider structured result validation
+name: Collider structured result validation (fork and manual fallback)
 
 on:
   pull_request:
-    paths:
-      - "docs/schemas/**"
-      - "docs/STRUCTURED_RESULT_DATA_STANDARD.md"
-      - "docs/STRUCTURED_RESULT_DATA_STANDARD_v1.0.1.md"
-      - "docs/STRUCTURED_RESULT_DATA_STANDARD_v1.0.1.zh-CN.md"
-      - ".github/workflows/collider-structured-result-validation.yml"
-  push:
-    branches:
-      - main
     paths:
       - "docs/schemas/**"
       - "docs/STRUCTURED_RESULT_DATA_STANDARD.md"
@@ -24,6 +15,7 @@ permissions:
 
 jobs:
   validate:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
