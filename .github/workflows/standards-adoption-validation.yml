@@ -1,17 +1,7 @@
-name: Central standards adoption validation
+name: Central standards adoption validation (fork and manual fallback)
 
 on:
   pull_request:
-    paths:
-      - "research/standards-lock.yaml"
-      - "research/standards-provenance/**"
-      - "research/**/task_briefs/**"
-      - "**/run_manifest.json"
-      - "AGENTS.md"
-      - ".github/workflows/standards-adoption-validation.yml"
-  push:
-    branches:
-      - main
     paths:
       - "research/standards-lock.yaml"
       - "research/standards-provenance/**"
@@ -26,6 +16,7 @@ permissions:
 
 jobs:
   validate:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)
     runs-on: ubuntu-latest
     steps:
       - name: Check out project
