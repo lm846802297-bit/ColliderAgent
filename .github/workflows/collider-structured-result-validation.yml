@@ -12,6 +12,8 @@ on:
       - "**/run_manifest.json"
       - "**/result_summary.json"
       - "**/validation_report.json"
+      - "results/**"
+      - "**/results/**"
       - "AGENTS.md"
       - ".github/workflows/collider-structured-result-validation.yml"
       - ".github/workflows/standards-adoption-validation.yml"

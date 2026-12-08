@@ -103,6 +103,8 @@ class AdapterTests(unittest.TestCase):
             "**/run_manifest.json",
             "**/result_summary.json",
             "**/validation_report.json",
+            "results/**",
+            "**/results/**",
             "AGENTS.md",
             ".github/workflows/standards-adoption-validation.yml",
         )
